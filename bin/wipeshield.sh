@@ -181,6 +181,13 @@ scan_proc() {
     p=${d#/proc/}
     [ "$p" = "$$" ] && continue
     [ "$p" = "1" ] && continue
+    nm=""
+    read -r nm < "$d/comm" 2>/dev/null
+    [ -n "$nm" ] || continue
+    case "$nm" in
+      sh|ash|bash|mksh|dash|busybox|toybox|su|magisk|magiskd|ksud|resetprop|rm|dd|mv|cp|ln|truncate|tee|chmod|chown|shred|mkfs|mkfs.*|mke2fs|fdisk|parted|sgdisk|blkdiscard|fastboot|wipe|flash|debugfs|mount) ;;
+      *) continue ;;
+    esac
     c=$(tr '\0' ' ' < "$d/cmdline" 2>/dev/null)
     [ -n "$c" ] || continue
     case "$c" in
@@ -249,7 +256,7 @@ run_loop() {
       fi
       scan_files "$mode"
     fi
-    sleep 2
+    sleep 30
   done
 }
 

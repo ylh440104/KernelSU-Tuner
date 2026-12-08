@@ -56,7 +56,9 @@ has_path() {
 }
 
 read1() {
-  head -n 1 "$1" 2>/dev/null | tr -d '\n\r'
+  __rv=""
+  [ -r "$1" ] && IFS= read -r __rv < "$1" 2>/dev/null
+  printf '%s' "$__rv"
 }
 
 limit_of() {

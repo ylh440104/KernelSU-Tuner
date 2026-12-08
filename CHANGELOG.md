@@ -1,6 +1,16 @@
 # 更新日志
-
 版本号与 `module.prop` 中的 `version` 一致，括号内为 `versionCode`。
+
+## v3.6.1 (30061)
+
+读内核节点、扫进程时不再大量 fork 进程。
+
+- `read1()`、`bk_save()`、`restore_pattern()`、`display.sh` 取值原来都是 `head -n 1 | tr -d`，一条要 fork 两个进程。全部换成 shell 内建的 `read`，一个进程都不产生。
+- 这样一来，即使某个内核节点读取时卡住，也不会有 `tr` 或 `head` 变成孤儿留在后台烧 CPU。
+- `wipeshield` 的进程扫描先用 `read` 读 `/proc/<pid>/comm` 做预筛，只对 shell 类和危险命令的进程才去读完整命令行。实测 816 个进程时，每轮需要读命令行的从 816 个降到 7 个。
+- `wipeshield` 扫描间隔从 2 秒改为 30 秒。
+
+如果之前已经有残留的进程，重启才能清掉。
 
 ## v3.6.0 (30060)
 

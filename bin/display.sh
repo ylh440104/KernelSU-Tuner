@@ -101,7 +101,8 @@ bk_save() {
   BAK=$CFG_DIR/backup.conf
   [ -f "$BAK" ] || : > "$BAK"
   grep -qF "$1|" "$BAK" 2>/dev/null && return 0
-  v=$(head -n 1 "$1" 2>/dev/null)
+  v=""
+  IFS= read -r v < "$1" 2>/dev/null
   [ -n "$v" ] || return 0
   printf '%s|%s\n' "$1" "$v" >> "$BAK"
 }
@@ -118,7 +119,9 @@ do_status() {
   t=""
   for p in $(touch_nodes); do
     [ -n "$t" ] && t="$t,"
-    t="$t$(head -n 1 "$p" 2>/dev/null)"
+    tv=""
+    IFS= read -r tv < "$p" 2>/dev/null
+    t="$t$tv"
   done
   [ -n "$t" ] || t="-"
   printf 'DISP_TOUCH_VAL=%s\n' "$t"

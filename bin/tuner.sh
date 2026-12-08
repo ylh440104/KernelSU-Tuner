@@ -44,7 +44,8 @@ bk_save() {
   [ -e "$1" ] || return 0
   [ -f "$1" ] || return 0
   grep -qF "$1|" "$BAK" 2>/dev/null && return 0
-  v=$(head -n 1 "$1" 2>/dev/null)
+  v=""
+  IFS= read -r v < "$1" 2>/dev/null
   [ -n "$v" ] || return 0
   printf '%s|%s\n' "$1" "$v" >> "$BAK"
 }
@@ -52,7 +53,8 @@ bk_save() {
 wr() {
   [ -f "$1" ] || return 1
   if [ "$DRY_RUN" = "1" ]; then
-    old=$(head -n 1 "$1" 2>/dev/null | tr -d '\n\r')
+    old=""
+    IFS= read -r old < "$1" 2>/dev/null
     [ "$old" = "$2" ] && return 0
     printf '  %s: %s -> %s\n' "$1" "${old:-?}" "$2"
     DRY_N=$((DRY_N + 1))
@@ -306,7 +308,8 @@ restore_pattern() {
       */block/loop*|*/block/dm-*|*/block/ram*|*/block/zram*|*/block/sr*) continue ;;
     esac
     [ -f "$bp" ] || continue
-    cur=$(head -n 1 "$bp" 2>/dev/null | tr -d '\n\r')
+    cur=""
+    IFS= read -r cur < "$bp" 2>/dev/null
     [ "$cur" = "$bv" ] && continue
     chmod 0644 "$bp" 2>/dev/null
     ( printf '%s' "$bv" > "$bp" ) 2>/dev/null
