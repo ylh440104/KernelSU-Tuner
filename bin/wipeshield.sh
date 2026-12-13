@@ -136,13 +136,24 @@ protected_path() {
   return 1
 }
 
+readcmd() {
+  __c=""
+  [ -r "$1" ] || return 0
+  if command -v timeout >/dev/null 2>&1; then
+    __c=$(timeout 2 tr '\0' ' ' < "$1" 2>/dev/null)
+  else
+    __c=$(tr '\0' ' ' < "$1" 2>/dev/null)
+  fi
+  printf '%s' "$__c"
+}
+
 kill_proc() {
   p=$1
   [ -n "$p" ] || return 0
   case "$p" in ''|*[!0-9]*) return 0 ;; esac
   [ "$p" = "1" ] && return 0
   [ "$p" = "$$" ] && return 0
-  cmd=$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)
+  cmd=$(readcmd "/proc/$p/cmdline")
   [ -n "$cmd" ] || return 0
   case "$cmd" in
     *wipeshield*|*ksu_tuner*|*KernelSU-Tuner*|*tuner.sh*) return 0 ;;
@@ -188,7 +199,7 @@ scan_proc() {
       sh|ash|bash|mksh|dash|busybox|toybox|su|magisk|magiskd|ksud|resetprop|rm|dd|mv|cp|ln|truncate|tee|chmod|chown|shred|mkfs|mkfs.*|mke2fs|fdisk|parted|sgdisk|blkdiscard|fastboot|wipe|flash|debugfs|mount) ;;
       *) continue ;;
     esac
-    c=$(tr '\0' ' ' < "$d/cmdline" 2>/dev/null)
+    c=$(readcmd "$d/cmdline")
     [ -n "$c" ] || continue
     case "$c" in
       *wipeshield*|*ksu_tuner*|*KernelSU-Tuner*) continue ;;
